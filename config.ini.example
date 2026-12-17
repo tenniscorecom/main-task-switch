@@ -3,7 +3,3 @@
 [FILES]
 ; 結果のリスト（Excel）を書くフォルダ（無ければ作る）
 OUTPUT_FOLDER = ./output
-
-[SALESFORCE]
-; 本タスクの所有者にするユーザー（かキュー）の Salesforce の ID
-OWNER_ID =

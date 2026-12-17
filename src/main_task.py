@@ -5,13 +5,16 @@ from typing import Any
 
 from src.salesforce import MAIN_MARK, TASK_BODY, TASK_OWNER, TASK_SUBJECT, Task
 
+# 本タスクの所有者にするユーザー（かキュー）の Salesforce の ID。TODO: 実際の ID を書く
+OWNER_ID = ""
 
-def build_changes(task: Task, owner_id: str) -> dict[str, Any]:
+
+def build_changes(task: Task) -> dict[str, Any]:
     """タスク2 に書き込む項目と値を返す。"""
     return {
         TASK_SUBJECT: main_subject(task.subject),
         TASK_BODY: main_body(task.ready_date),
-        TASK_OWNER: owner_id,
+        TASK_OWNER: OWNER_ID,
     }
 
 

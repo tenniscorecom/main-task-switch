@@ -11,6 +11,7 @@ from comken.exceptions import ComkenError, SalesforceError, SalesforceRequestErr
 from comken.runtime import is_dry_run
 from comken.toolbox.excel import Excel
 
+import src.main_task as main_task_module
 import src.run as run_module
 from src.result_list import Outcome
 from src.run import run
@@ -93,10 +94,12 @@ def setup(tmp_path, monkeypatch):
     def _setup(*tasks: dict[str, Any], owner_id: str = NEW_OWNER) -> FakeSalesforce:
         config_path = tmp_path / "config.ini"
         config_path.write_text(
-            f"[FILES]\nOUTPUT_FOLDER = {tmp_path / 'out'}\n[SALESFORCE]\nOWNER_ID = {owner_id}\n",
+            f"[FILES]\nOUTPUT_FOLDER = {tmp_path / 'out'}\n",
             encoding="utf-8",
         )
         salesforce = FakeSalesforce(list(tasks))
+        for module in (main_task_module, run_module):
+            monkeypatch.setattr(module, "OWNER_ID", owner_id)
         monkeypatch.setattr(run_module, "config", Config(config_path))
         monkeypatch.setattr(run_module, "SALESFORCE_SITE", lambda sandbox: salesforce)
         return salesforce

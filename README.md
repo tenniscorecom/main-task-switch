@@ -19,7 +19,7 @@ Salesforce の日程調整依頼タスク（カスタムオブジェクト「タ
 |---|---|
 | 件名 | `【本タスク】` + 今の件名（例: 【本タスク】日程調整依頼（回線）） |
 | 本文 | 工事の準備が完了しました（工事準備完了日: 2026年12月5日）。工事日の調整をお願いします。 |
-| 所有者 | `config.ini` の `OWNER_ID` |
+| 所有者 | `src/main_task.py` の `OWNER_ID`（どのタスクも同じ人） |
 
 | ファイル | 中身 |
 |---|---|
@@ -56,12 +56,11 @@ Salesforce の日程調整依頼タスク（カスタムオブジェクト「タ
 `config.ini.example` をコピーして `config.ini` を作ります。
 
 - `[FILES] OUTPUT_FOLDER`: 結果のリストを書くフォルダ
-- `[SALESFORCE] OWNER_ID`: 本タスクの所有者にするユーザー（かキュー）の Salesforce の ID
 
 ### 社内で直すところ（今は仮の名前）
 
 - `src/salesforce.py` の先頭: API 名。工事準備完了日は `TASK_READY_DATE`（日付型の項目）
-- `src/main_task.py`: 件名（`main_subject`）と本文（`main_body`）の文面
+- `src/main_task.py`: 所有者の Salesforce の ID（`OWNER_ID`。空のままだと動かずに止まる）、件名（`main_subject`）と本文（`main_body`）の文面
 - `src/run.py` の先頭: 接続先（`SALESFORCE_SITE`）とサンドボックスか（`SALESFORCE_SANDBOX`、既定は `True`）
 
 ### 初めて本番で動かす前に

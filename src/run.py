@@ -14,7 +14,7 @@ from comken.runtime import is_dry_run
 from comken.toolbox.salesforce.client import SalesforceBase
 from comken.toolbox.salesforce.sites import Solution
 
-from src.main_task import build_changes
+from src.main_task import OWNER_ID, build_changes
 from src.result_list import Outcome, Switch, write_result_list
 from src.salesforce import TASK_OBJECT, find_ready_tasks
 
@@ -27,17 +27,16 @@ SALESFORCE_SANDBOX = True
 
 def run() -> list[Switch]:
     """対象のタスクを本タスクに切り替え、タスクごとの結果を返す。"""
-    owner_id = str(config.SALESFORCE.OWNER_ID)
-    if not owner_id:
+    if not OWNER_ID:
         raise ComkenError(
             "本タスクの所有者が決まっていません。\n"
-            "対処: config.ini の OWNER_ID に、所有者にするユーザーの Salesforce の ID を"
+            "対処: src/main_task.py の OWNER_ID に、所有者にするユーザーの Salesforce の ID を"
             "書いてください。"
         )
 
     with SALESFORCE_SITE(sandbox=SALESFORCE_SANDBOX) as salesforce:
         tasks = find_ready_tasks(salesforce)
-        result = [Switch(task, build_changes(task, owner_id)) for task in tasks]
+        result = [Switch(task, build_changes(task)) for task in tasks]
         try:
             # dry-run 中は変えない。結果は「まだ変えていない」のままリストに出る
             if not is_dry_run():
