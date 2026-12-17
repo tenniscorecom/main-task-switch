@@ -10,7 +10,8 @@ from comken.core.table import Table
 from comken.runtime import dry_run
 from comken.toolbox.excel import Excel
 
-from src.salesforce import TASK_BODY, TASK_OWNER, TASK_SUBJECT, Task
+from src.constants import TASK_BODY, TASK_OWNER, TASK_SUBJECT
+from src.salesforce import Task
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +37,10 @@ class Switch:
 
 def write_result_list(result: list[Switch], folder: Path) -> None:
     """対象のタスクを全部書く。変える前の件名・本文・所有者も残し、手で元へ戻せるようにする。"""
+    # 対象が 0 件なら、空のリストは作らない
     if not result:
         return
+    # タスク 1 件を 1 行にする。左がリストの列の名前で、この順に並ぶ
     rows = [
         {
             "タスクID": row.task.task_id,
@@ -54,6 +57,7 @@ def write_result_list(result: list[Switch], folder: Path) -> None:
         }
         for row in result
     ]
+    # 前のリストを上書きしないよう、ファイル名に日時を入れる
     path = folder / f"本タスク切替結果_{now():%Y%m%d_%H%M%S}.xlsx"
     # 変える前に中身を確かめるためのリストでもあるので、dry-run でもファイルは書く
     with dry_run(False), Excel(path) as book:

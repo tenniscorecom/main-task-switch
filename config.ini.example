@@ -1,5 +1,0 @@
-; config.ini.example をコピーして config.ini を作り、書き換える。
-; パスは config.ini からの相対パスか、絶対パスで書く。
-[FILES]
-; 結果のリスト（Excel）を書くフォルダ（無ければ作る）
-OUTPUT_FOLDER = ./output

@@ -6,16 +6,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from comken import Config, dry_run
+from comken import dry_run
 from comken.exceptions import ComkenError, SalesforceError, SalesforceRequestError
 from comken.runtime import is_dry_run
 from comken.toolbox.excel import Excel
 
 import src.main_task as main_task_module
 import src.run as run_module
-from src.result_list import Outcome
-from src.run import run
-from src.salesforce import (
+from src.constants import (
     TASK_BODY,
     TASK_KEY,
     TASK_OBJECT,
@@ -23,6 +21,8 @@ from src.salesforce import (
     TASK_READY_DATE,
     TASK_SUBJECT,
 )
+from src.result_list import Outcome
+from src.run import run
 
 NEW_OWNER = "005000000000001"
 
@@ -89,18 +89,13 @@ def _read_list(folder: Path) -> list[dict[str, Any]]:
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    """config と Salesforce を差し替え、偽の Salesforce を作る関数を渡す。"""
+    """出力先と Salesforce を差し替え、偽の Salesforce を作る関数を渡す。"""
 
     def _setup(*tasks: dict[str, Any], owner_id: str = NEW_OWNER) -> FakeSalesforce:
-        config_path = tmp_path / "config.ini"
-        config_path.write_text(
-            f"[FILES]\nOUTPUT_FOLDER = {tmp_path / 'out'}\n",
-            encoding="utf-8",
-        )
         salesforce = FakeSalesforce(list(tasks))
         for module in (main_task_module, run_module):
             monkeypatch.setattr(module, "OWNER_ID", owner_id)
-        monkeypatch.setattr(run_module, "config", Config(config_path))
+        monkeypatch.setattr(run_module, "OUTPUT_FOLDER", tmp_path / "out")
         monkeypatch.setattr(run_module, "SALESFORCE_SITE", lambda sandbox: salesforce)
         return salesforce
 
